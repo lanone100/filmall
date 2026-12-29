@@ -4,119 +4,140 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>膠片剩餘量計算表</title>
-<meta name="claude:search" content="膠片捲材剩餘量計算工具（中文／越南文 Tiếng Việt），輸入纏繞厚度、寬度、膠片厚度與材質，即時算出剩餘重量與長度。Apple 風格玻璃擬態介面，支援淺色與深色模式，手機直式、電腦橫式排版，附捲材截面示意圖與計算公式表。">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+<meta name="claude:search" content="膠片捲材剩餘量計算工具（中文／越南文 Tiếng Việt），輸入纏繞厚度、寬度、膠片厚度、芯管外徑與材質，即時算出剩餘重量與長度。圖示化玻璃擬態介面，單一漸層背景，可切換淺色與深色模式，手機直式、電腦橫式三欄排版，附捲材量測示意圖與計算公式。">
 <style>
 :root{color-scheme:light;
---bg:#eef0f7;--ink:#1c1c1e;--sub:#5b5b66;
---glass:rgba(255,255,255,.55);--glass2:rgba(255,255,255,.72);--line:rgba(255,255,255,.85);--field:rgba(255,255,255,.8);
---blue:#0a6cff;--pink:#e5367a;--teal:#00a39a;--orange:#f07a00;--violet:#6a4bff;
---shadow:0 20px 50px rgba(60,60,120,.16);--orb:.55;--orb2:.4;--warnbg:rgba(240,122,0,.14);--warnink:#9a4a00;--ring:rgba(10,108,255,.22);--secline:rgba(10,108,255,.4)}
+--grad:linear-gradient(150deg,#3d8bff 0%,#5b6cff 50%,#7b4dff 100%);
+--ink:#16181d;--sub:#5d6270;--onbg:#fff;
+--card:rgba(255,255,255,.78);--card2:rgba(255,255,255,.9);--line:rgba(255,255,255,.9);--field:#f2f4fa;--fline:#e1e5ef;
+--blue:#2f6bff;--violet:#6b4dff;--teal:#0aa597;--pink:#e2427f;--orange:#e57700;
+--iconbg:#eaf0ff;--shadow:0 18px 40px rgba(28,34,90,.22);--warnbg:#fff3e3;--warnink:#9a4a00;--ring:rgba(47,107,255,.2);--secl:rgba(47,107,255,.4)}
 :root.dark{color-scheme:dark;
---bg:#07070f;--ink:#f5f5f7;--sub:#a1a1ad;
---glass:rgba(30,30,46,.5);--glass2:rgba(48,48,70,.6);--line:rgba(255,255,255,.12);--field:rgba(8,8,18,.5);
---blue:#409cff;--pink:#ff5c9a;--teal:#34d9c8;--orange:#ff9f2e;--violet:#9d87ff;
---shadow:0 20px 50px rgba(0,0,0,.5);--orb:.45;--orb2:.3;--warnbg:rgba(255,159,46,.16);--warnink:#ffc27a;--ring:rgba(64,156,255,.3);--secline:rgba(64,156,255,.45)}
+--grad:linear-gradient(150deg,#0b1636 0%,#151a4a 50%,#2a1256 100%);
+--ink:#f3f4f8;--sub:#a3a8b8;--onbg:#fff;
+--card:rgba(22,26,52,.62);--card2:rgba(34,40,76,.7);--line:rgba(255,255,255,.1);--field:rgba(6,8,24,.55);--fline:rgba(255,255,255,.1);
+--blue:#5b92ff;--violet:#9a86ff;--teal:#2fd6c3;--pink:#ff6aa2;--orange:#ffa53d;
+--iconbg:rgba(91,146,255,.16);--shadow:0 18px 40px rgba(0,0,0,.45);--warnbg:rgba(255,165,61,.14);--warnink:#ffc98a;--ring:rgba(91,146,255,.3);--secl:rgba(91,146,255,.45)}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
-body{transition:background .4s,color .4s;margin:0;min-height:100vh;background:var(--bg);color:var(--ink);font:16px/1.55 -apple-system,BlinkMacSystemFont,"SF Pro Text","PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif;overflow-x:clip;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);transition:background .4s}
+html,body{margin:0}
+body{min-height:100vh;min-height:100dvh;color:var(--ink);font:16px/1.5 -apple-system,BlinkMacSystemFont,"SF Pro Text","PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif;overflow-x:clip;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);background:#4a6cff}
+body::before{content:"";position:fixed;inset:0;z-index:-1;background:var(--grad);transition:opacity .4s}
 .num{font-variant-numeric:tabular-nums;font-family:-apple-system,"SF Pro Display","Helvetica Neue",Arial,sans-serif}
+svg.i{width:22px;height:22px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-roll" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/><path d="M16 12h5"/></symbol>
+  <symbol id="i-width" viewBox="0 0 24 24"><path d="M3 5v14M21 5v14M6 12h12M9 9l-3 3 3 3M15 9l3 3-3 3"/></symbol>
+  <symbol id="i-thick" viewBox="0 0 24 24"><path d="M4 9h16M4 15h16M12 2v4M12 18v4M10 4l2 2 2-2M10 20l2-2 2 2"/></symbol>
+  <symbol id="i-core" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8" stroke-dasharray="3 3"/><circle cx="12" cy="12" r="2.5"/></symbol>
+  <symbol id="i-cube" viewBox="0 0 24 24"><path d="M12 2l9 5v10l-9 5-9-5V7z"/><path d="M3 7l9 5 9-5M12 12v10"/></symbol>
+  <symbol id="i-scale" viewBox="0 0 24 24"><path d="M6 8h12l2 13H4z"/><circle cx="12" cy="5" r="2.5"/></symbol>
+  <symbol id="i-ruler" viewBox="0 0 24 24"><rect x="2" y="8" width="20" height="8" rx="1.5"/><path d="M6 8v3M10 8v4M14 8v3M18 8v4"/></symbol>
+  <symbol id="i-layers" viewBox="0 0 24 24"><path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/></symbol>
+  <symbol id="i-meter" viewBox="0 0 24 24"><path d="M4 18h16M4 14v4M20 14v4"/><path d="M8 6h8l1 6H7z"/></symbol>
+  <symbol id="i-fx" viewBox="0 0 24 24"><path d="M9 20c2 0 2.5-2 3-5l1.5-8c.5-2.5 1-4 3.5-4M7 10h9"/></symbol>
+  <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></symbol>
+  <symbol id="i-warn" viewBox="0 0 24 24"><path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18v.5"/></symbol>
+  <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="2.5"/><path d="M16 8V5.5A2.5 2.5 0 0 0 13.5 3h-8A2.5 2.5 0 0 0 3 5.5v8A2.5 2.5 0 0 0 5.5 16H8"/></symbol>
+  <symbol id="i-reset" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></symbol>
+  <symbol id="i-input" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13 7l4 4"/></symbol>
+  <symbol id="i-result" viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></symbol>
+  <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></symbol>
+  <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20.5 14.6A8.5 8.5 0 0 1 9.4 3.5a8.5 8.5 0 1 0 11.1 11.1z"/></symbol>
+  <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z"/></symbol>
+</svg>
 
 <style>
-.orbs{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none}
-.orbs i{position:absolute;border-radius:50%;filter:blur(70px);opacity:var(--orb);animation:drift 18s ease-in-out infinite alternate}
-.orbs i:nth-child(1){width:52vmax;height:52vmax;left:-14vmax;top:-16vmax;background:var(--violet)}
-.orbs i:nth-child(2){width:44vmax;height:44vmax;right:-14vmax;top:8vh;background:var(--pink);animation-delay:-6s}
-.orbs i:nth-child(3){width:46vmax;height:46vmax;left:18vw;bottom:-22vmax;background:var(--teal);animation-delay:-11s}
-.orbs i:nth-child(4){width:26vmax;height:26vmax;right:6vw;bottom:4vh;background:var(--orange);opacity:var(--orb2)}
-@keyframes drift{to{transform:translate(4vmax,3vmax) scale(1.08)}}
-</style>
-<div class="orbs" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
-
-<style>
-.wrap{max-width:1240px;margin:0 auto;padding:18px 16px 40px}
-header{display:flex;align-items:center;gap:12px;margin:4px 2px 18px}
-.logo{width:46px;height:46px;flex:none;border-radius:13px;background:linear-gradient(135deg,var(--blue),var(--violet) 55%,var(--pink));display:grid;place-items:center;box-shadow:0 8px 20px rgba(106,75,255,.35)}
-header h1{margin:0;font-size:clamp(21px,5.8vw,34px);line-height:1.1;font-weight:900;letter-spacing:-.01em}
-header p{margin:2px 0 0;color:var(--ink);opacity:.72;font-size:14px;font-weight:500}
+.wrap{max-width:1320px;margin:0 auto;padding:16px 16px 32px}
+header{display:flex;align-items:center;gap:12px;margin:2px 2px 16px;color:var(--onbg)}
+.logo{width:48px;height:48px;flex:none;border-radius:14px;background:rgba(255,255,255,.22);border:1px solid rgba(255,255,255,.4);display:grid;place-items:center;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.logo svg{width:28px;height:28px;stroke-width:2.2}
+header h1{margin:0;font-size:clamp(21px,5.6vw,32px);line-height:1.15;font-weight:800;letter-spacing:-.01em}
+header p{margin:2px 0 0;font-size:14px;opacity:.85}
 .ctl{margin-left:auto;display:flex;gap:8px;flex:none}
-.ib{height:44px;min-width:44px;padding:0 12px;border:1px solid var(--line);border-radius:999px;background:var(--glass);backdrop-filter:blur(20px) saturate(180%);-webkit-backdrop-filter:blur(20px) saturate(180%);color:var(--ink);font:700 15px/1 -apple-system,"PingFang TC","Noto Sans TC",sans-serif;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;transition:background .2s,transform .15s}
-.ib:hover{background:var(--glass2)}.ib:active{transform:scale(.94)}.ib:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
-.ib svg{transition:transform .5s cubic-bezier(.3,1.4,.5,1)}
-#theme{width:44px;padding:0}#theme .sun,:root.dark #theme .moon{display:none}:root.dark #theme .sun{display:block}
-:root.dark #theme svg{transform:rotate(180deg)}
+.ib{height:44px;min-width:44px;padding:0 12px;border:1px solid rgba(255,255,255,.4);border-radius:999px;background:rgba(255,255,255,.18);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);color:#fff;font-family:inherit;font-size:15px;font-weight:700;line-height:1;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;transition:background .2s,transform .15s}
+.ib:hover{background:rgba(255,255,255,.3)}.ib:active{transform:scale(.94)}.ib:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.ib svg.i{width:20px;height:20px}
+#theme{width:44px;padding:0}
+#theme .s,:root.dark #theme .m{display:none}:root.dark #theme .s{display:block}
+@media(max-width:420px){#lang svg{display:none}header h1{font-size:20px}header p{font-size:13px}.logo{width:42px;height:42px}}
 </style>
 <div class="wrap">
 <header>
-  <div class="logo" aria-hidden="true"><svg width="28" height="28" viewBox="0 0 28 28"><circle cx="14" cy="14" r="11" fill="none" stroke="#fff" stroke-width="3.5"/><circle cx="14" cy="14" r="4.5" fill="#fff"/></svg></div>
+  <div class="logo" aria-hidden="true"><svg class="i"><use href="#i-roll"/></svg></div>
   <div><h1 data-k="title">膠片剩餘量計算表</h1><p data-k="sub">輸入捲材尺寸，即時算出剩餘重量與長度</p></div>
   <div class="ctl">
-    <button class="ib" id="lang" type="button" aria-label="Tiếng Việt">VI</button>
-    <button class="ib" id="theme" type="button" aria-label="切換淺色／深色模式">
-      <svg class="moon" width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M20.5 14.6A8.5 8.5 0 0 1 9.4 3.5a8.5 8.5 0 1 0 11.1 11.1z"/></svg>
-      <svg class="sun" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
-    </button>
+    <button class="ib" id="lang" type="button"><svg class="i" aria-hidden="true"><use href="#i-globe"/></svg><span id="langT">VI</span></button>
+    <button class="ib" id="theme" type="button"><svg class="i m" aria-hidden="true"><use href="#i-moon"/></svg><svg class="i s" aria-hidden="true"><use href="#i-sun"/></svg></button>
   </div>
 </header>
 
 <style>
-.grid{display:grid;gap:16px;grid-template-areas:"in" "res" "fx"}
-@media(min-width:900px){.grid{grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);grid-template-areas:"in res" "fx fx";gap:20px;align-items:start}}
-@media(min-width:1200px){.grid{grid-template-columns:minmax(0,.95fr) minmax(0,1fr) minmax(0,1.05fr);grid-template-areas:"in res fx"}}
-.card{transition:background .4s,border-color .4s;background:var(--glass);border:1px solid var(--line);border-radius:26px;padding:22px 20px;backdrop-filter:blur(28px) saturate(180%);-webkit-backdrop-filter:blur(28px) saturate(180%);box-shadow:var(--shadow)}
-.card h2{margin:0 0 14px;font-size:19px;font-weight:900;display:flex;align-items:center;gap:8px}
-.card h2 b{width:10px;height:10px;border-radius:50%;flex:none}
-.f{margin-bottom:14px}
-.f label{display:flex;flex-wrap:wrap;column-gap:10px;justify-content:space-between;align-items:baseline;font-weight:700;font-size:16px;margin-bottom:6px}
+.grid{display:grid;gap:16px;grid-template-columns:minmax(0,1fr);grid-template-areas:"in" "res" "fx"}
+@media(min-width:760px){.grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"in res" "fx fx";align-items:stretch}}
+@media(min-width:1100px){.grid{grid-template-columns:minmax(0,1fr) minmax(0,1.05fr) minmax(0,1fr);grid-template-areas:"in res fx";gap:18px}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:24px;padding:20px 18px;backdrop-filter:blur(24px) saturate(160%);-webkit-backdrop-filter:blur(24px) saturate(160%);box-shadow:var(--shadow);transition:background .4s,border-color .4s;display:flex;flex-direction:column}
+.hd{display:flex;align-items:center;gap:10px;margin:0 0 14px;font-size:19px;font-weight:800}
+.hd .ic{width:36px;height:36px;border-radius:11px;display:grid;place-items:center;color:#fff;flex:none}
+.hd .ic svg.i{width:20px;height:20px}
+.f{display:grid;grid-template-columns:44px minmax(0,1fr);gap:4px 12px;align-items:center;margin-bottom:12px}
+.f .fi{grid-row:span 2;align-self:end;width:44px;height:52px;border-radius:14px;background:var(--iconbg);color:var(--blue);display:grid;place-items:center}
+.f label{display:flex;flex-wrap:wrap;align-items:baseline;column-gap:8px;font-weight:700;font-size:15px}
 .f label small{font-weight:500;color:var(--sub);font-size:13px}
 .box{position:relative}
-.box input{width:100%;height:56px;padding:0 64px 0 16px;font-size:22px;font-weight:700;color:var(--ink);background:var(--field);border:1.5px solid transparent;border-radius:16px;outline:0;box-shadow:inset 0 1px 3px rgba(0,0,0,.08);transition:.2s;font-variant-numeric:tabular-nums}
+.box input{width:100%;height:52px;padding:0 56px 0 14px;font-size:21px;font-weight:700;color:var(--ink);background:var(--field);border:1.5px solid var(--fline);border-radius:14px;outline:0;transition:border-color .2s,box-shadow .2s;font-variant-numeric:tabular-nums;font-family:inherit;-moz-appearance:textfield}
+.box input::-webkit-inner-spin-button,.box input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+.box input::placeholder{color:var(--sub);opacity:.5}
 .box input:focus{border-color:var(--blue);box-shadow:0 0 0 4px var(--ring)}
 .box input.bad{border-color:var(--orange)}
-.box input::-webkit-inner-spin-button,.box input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}.box input{-moz-appearance:textfield}
-.box span{position:absolute;right:16px;top:50%;transform:translateY(-50%);font-weight:700;color:var(--sub);font-size:15px;pointer-events:none}
-.seg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));background:var(--field);border-radius:14px;padding:4px;gap:4px}
+.box span{position:absolute;right:14px;top:50%;transform:translateY(-50%);font-weight:700;color:var(--sub);font-size:15px;pointer-events:none}
+.warn{grid-column:2;display:none;align-items:flex-start;gap:6px;margin-top:4px;padding:8px 10px;border-radius:10px;font-size:13px;font-weight:500;background:var(--warnbg);color:var(--warnink)}
+.warn svg.i{width:18px;height:18px}
+.warn.on{display:flex}
+.seg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));background:var(--field);border:1.5px solid var(--fline);border-radius:14px;padding:3px;gap:3px}
 .seg input{position:absolute;opacity:0;pointer-events:none}
-.seg label{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:54px;border-radius:11px;cursor:pointer;font-weight:900;font-size:16px;margin:0;transition:.2s;color:var(--sub)}
-.seg label small{font-size:12px;font-weight:500}
-.seg input:checked+label{background:var(--glass2);color:var(--ink);box-shadow:0 3px 10px rgba(0,0,0,.14)}
-.seg input:focus-visible+label{outline:2px solid var(--blue)}
-.tip{font-size:13px;color:var(--sub);margin:6px 2px 0}
-.warn{display:none;margin-top:8px;padding:10px 12px;border-radius:12px;font-size:14px;font-weight:500;background:var(--warnbg);color:var(--warnink)}
-.warn.on{display:block}
-.acts{display:flex;gap:10px;margin-top:6px}
-.btn{flex:1;height:48px;border:0;border-radius:14px;font-family:inherit;font-size:16px;font-weight:700;cursor:pointer;transition:.2s}
+.seg label{display:flex;flex-direction:column;align-items:center;justify-content:center;height:44px;border-radius:11px;cursor:pointer;font-weight:800;font-size:15px;line-height:1.15;color:var(--sub);transition:background .2s,color .2s}
+.seg label small{font-size:11px;font-weight:500;color:inherit}
+.seg input:checked+label{background:var(--blue);color:#fff}
+.seg input:focus-visible+label{outline:2px solid var(--blue);outline-offset:1px}
+.acts{display:grid;grid-template-columns:1fr 1.4fr;gap:10px;margin-top:auto;padding-top:6px}
+.btn{height:50px;border-radius:14px;font-family:inherit;font-size:16px;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;transition:transform .15s,background .2s}
 .btn:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
-.btn.pri{background:var(--blue);color:#fff}
-.btn.sec{background:transparent;color:var(--blue);border:1.5px solid var(--secline)}
 .btn:active{transform:scale(.97)}
+.btn.pri{background:var(--blue);color:#fff;border:0}
+.btn.sec{background:transparent;color:var(--blue);border:1.5px solid var(--secl)}
 </style>
 <main class="grid">
 <section class="card" style="grid-area:in" aria-labelledby="h-in">
-  <h2 id="h-in"><b style="background:var(--blue)"></b><span data-k="in">輸入尺寸</span></h2>
+  <h2 class="hd" id="h-in"><span class="ic" style="background:var(--blue)"><svg class="i"><use href="#i-input"/></svg></span><span data-k="in">輸入尺寸</span></h2>
+
   <div class="f">
-    <label for="r"><span data-k="r">纏繞厚度 r</span> <small data-k="rs">芯管外緣量到最外圈</small></label>
-    <div class="box"><input id="r" type="number" inputmode="decimal" min="0" step="0.1" placeholder="0.0"><span>mm</span></div>
-    <div class="warn" id="rw" data-k="warn">r 是芯管外面「纏了多厚」，不是從圓心量的半徑。請再確認一次。</div>
+    <span class="fi" aria-hidden="true"><svg class="i"><use href="#i-roll"/></svg></span>
+    <label for="r"><span data-k="r">纏繞厚度 r</span><small data-k="rs">芯管外緣量到最外圈</small></label>
+    <div class="box"><input id="r" type="number" inputmode="decimal" min="0" step="0.1" placeholder="0"><span>mm</span></div>
+    <div class="warn" id="rw"><svg class="i" aria-hidden="true"><use href="#i-warn"/></svg><span data-k="warn">r 是芯管外面「纏了多厚」，不是從圓心量的半徑，請再確認。</span></div>
   </div>
   <div class="f">
+    <span class="fi" aria-hidden="true"><svg class="i"><use href="#i-width"/></svg></span>
     <label for="w"><span data-k="w">膠片寬度 w</span></label>
     <div class="box"><input id="w" type="number" inputmode="decimal" min="0" step="1" placeholder="0"><span>mm</span></div>
   </div>
   <div class="f">
-    <label for="t"><span data-k="t">膠片厚度 t</span> <small data-k="ts">算長度用</small></label>
+    <span class="fi" aria-hidden="true"><svg class="i"><use href="#i-thick"/></svg></span>
+    <label for="t"><span data-k="t">膠片厚度 t</span><small data-k="ts">算長度用</small></label>
     <div class="box"><input id="t" type="number" inputmode="decimal" min="0" step="0.01" placeholder="0.000"><span>mm</span></div>
   </div>
   <div class="f">
+    <span class="fi" aria-hidden="true"><svg class="i"><use href="#i-core"/></svg></span>
     <label for="c"><span data-k="c">芯管外徑 C</span></label>
     <div class="box"><input id="c" type="number" inputmode="decimal" min="1" step="1" value="168"><span>mm</span></div>
   </div>
   <div class="f">
-    <label id="h-mat"><span data-k="mat">材質密度 ρ</span> <small>g/cm³</small></label>
+    <span class="fi" aria-hidden="true"><svg class="i"><use href="#i-cube"/></svg></span>
+    <label id="h-mat"><span data-k="mat">材質密度 ρ</span><small>g/cm³</small></label>
     <div class="seg" role="radiogroup" aria-labelledby="h-mat">
       <input type="radio" name="mat" id="mat-pet" value="1.34" checked><label for="mat-pet">PET<small>1.34</small></label>
       <input type="radio" name="mat" id="mat-pp" value="0.91"><label for="mat-pp">PP<small>0.91</small></label>
@@ -125,91 +146,90 @@ header p{margin:2px 0 0;color:var(--ink);opacity:.72;font-size:14px;font-weight:
     </div>
   </div>
   <div class="acts">
-    <button class="btn sec" id="reset" type="button" data-k="reset">清除</button>
-    <button class="btn pri" id="copy" type="button" data-k="copy">複製結果</button>
+    <button class="btn sec" id="reset" type="button"><svg class="i" aria-hidden="true"><use href="#i-reset"/></svg><span data-k="reset">清除</span></button>
+    <button class="btn pri" id="copy" type="button"><svg class="i" aria-hidden="true"><use href="#i-copy"/></svg><span data-k="copy">複製結果</span></button>
   </div>
 </section>
 
 <style>
-.res{display:grid;gap:12px}
-.ring{display:flex;align-items:center;gap:16px;padding:14px;border-radius:20px;background:var(--glass2);border:1px solid var(--line)}
-.ring svg{width:clamp(120px,36vw,170px);height:clamp(120px,36vw,170px);flex:none}
-.ring dl{margin:0;display:grid;gap:8px;flex:1}
-.ring dt{font-size:13px;color:var(--sub)}
-.ring dd{margin:0;font-size:20px;font-weight:700}
-.big{border-radius:22px;padding:18px 20px;color:#fff;position:relative;overflow:hidden}
-.big::after{content:"";position:absolute;inset:0;background:linear-gradient(160deg,rgba(255,255,255,.28),transparent 45%);pointer-events:none}
-.big.wt{background:linear-gradient(135deg,#5b5bff,#a04bff 60%,#e5367a)}
-.big.ln{background:linear-gradient(135deg,#00a39a,#0a8cff)}
-.big p{margin:0;font-size:15px;font-weight:700;opacity:.92}
-.big .v{font-size:clamp(44px,11vw,60px);font-weight:800;line-height:1.05;letter-spacing:-.02em}
-.big .v small{font-size:20px;font-weight:700;margin-left:6px;opacity:.9}
+.res{display:grid;gap:12px;flex:1;grid-template-rows:auto 1fr 1fr auto}
+.ring{display:flex;align-items:center;gap:12px;padding:10px 14px 10px 8px;border-radius:18px;background:var(--card2);border:1px solid var(--line)}
+.ring svg.dia{width:clamp(120px,34vw,150px);height:clamp(120px,34vw,150px);flex:none;overflow:visible}
+.dia .film{fill:url(#gf);transition:r .35s}
+.dia .core{fill:var(--field);stroke:var(--sub);stroke-width:1.5;stroke-dasharray:4 4;transition:r .35s}
+.dia text{fill:var(--sub);font-size:13px;font-weight:700;font-family:inherit}
+.dia .rl{stroke:#fff;stroke-width:2}
+.dia .rt{fill:#fff;font-size:14px;font-weight:800}
+.ring dl{margin:0;display:grid;gap:6px;flex:1}
+.ring dt{font-size:13px;color:var(--sub);display:flex;align-items:center;gap:5px}
+.ring dd{margin:0;font-size:19px;font-weight:700;overflow-wrap:anywhere}
+.big{border-radius:20px;padding:14px 18px;color:#fff;position:relative;overflow:hidden;display:flex;flex-direction:column;justify-content:center}
+.big::after{content:"";position:absolute;inset:0;background:linear-gradient(160deg,rgba(255,255,255,.22),transparent 50%);pointer-events:none}
+.big.wt{background:linear-gradient(135deg,#5468ff,#8a4dff)}
+.big.ln{background:linear-gradient(135deg,#0aa597,#1f8bff)}
+.big p{margin:0;font-size:15px;font-weight:700;display:flex;align-items:center;gap:8px;opacity:.95}
+.big p svg.i{width:20px;height:20px}
+.big .v{font-size:clamp(38px,10vw,54px);font-weight:800;line-height:1.1;letter-spacing:-.02em;white-space:nowrap}
+.big .v.s{font-size:clamp(28px,7.5vw,40px)}
+.big .v small{font-size:19px;font-weight:700;margin-left:6px;opacity:.9}
 .mini{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
-.mini div{background:var(--glass2);border:1px solid var(--line);border-radius:18px;padding:12px 14px}
-.mini p{margin:0;font-size:13px;color:var(--sub)}
-.mini b{font-size:20px}
-.toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translate(-50%,20px);opacity:0;background:var(--glass2);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border:1px solid var(--line);padding:12px 20px;border-radius:999px;font-weight:700;box-shadow:var(--shadow);transition:.3s;pointer-events:none}
-.toast.on{opacity:1;transform:translate(-50%,0)}
+.mini div{background:var(--card2);border:1px solid var(--line);border-radius:16px;padding:10px 12px;display:grid;grid-template-columns:auto 1fr;gap:0 10px;align-items:center}
+.mini svg.i{grid-row:span 2;color:var(--violet);width:24px;height:24px}
+.mini p{margin:0;font-size:12.5px;color:var(--sub);line-height:1.3}
+.mini b{font-size:18px;overflow-wrap:anywhere}
 </style>
 <section class="card" style="grid-area:res" aria-labelledby="h-res" aria-live="polite">
-  <h2 id="h-res"><b style="background:var(--pink)"></b><span data-k="res">計算結果</span></h2>
+  <h2 class="hd" id="h-res"><span class="ic" style="background:var(--pink)"><svg class="i"><use href="#i-result"/></svg></span><span data-k="res">計算結果</span></h2>
   <div class="res">
     <div class="ring">
-      <svg viewBox="0 0 200 200" aria-hidden="true">
-        <defs><linearGradient id="gf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7a6bff"/><stop offset="1" stop-color="#ff5c9a"/></linearGradient></defs>
-        <circle id="film" cx="100" cy="100" r="60" fill="url(#gf)" opacity=".9"/>
-        <circle id="core" cx="100" cy="100" r="60" fill="var(--field)" stroke="var(--sub)" stroke-width="2" stroke-dasharray="4 4"/>
-        <text x="100" y="98" text-anchor="middle" font-size="15" font-weight="700" fill="var(--sub)" data-k="core">芯管</text>
-        <text id="coreT" x="100" y="117" text-anchor="middle" font-size="14" fill="var(--sub)" class="num">168</text>
+      <svg class="dia" viewBox="0 0 200 200" aria-hidden="true">
+        <defs><linearGradient id="gf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6d7bff"/><stop offset="1" stop-color="#b05cff"/></linearGradient></defs>
+        <circle class="film" id="film" cx="100" cy="100" r="0"/>
+        <circle class="core" id="core" cx="100" cy="100" r="62"/>
+        <text x="100" y="97" text-anchor="middle" data-k="core">芯管</text>
+        <text x="100" y="115" text-anchor="middle" class="num" id="coreT">168</text>
+        <g id="rmark" style="display:none"><line class="rl" id="rline" x1="160" y1="40" x2="190" y2="40"/><text class="rt" id="rtxt" x="175" y="34" text-anchor="middle">r</text></g>
       </svg>
       <dl>
         <div><dt data-k="D">捲材外徑 D</dt><dd class="num" id="oD">–</dd></div>
         <div><dt data-k="A">截面積 A</dt><dd class="num" id="oA">–</dd></div>
       </dl>
     </div>
-    <div class="big wt"><p data-k="W">剩餘重量</p><div class="v num"><span id="oW">0.00</span><small>kg</small></div></div>
-    <div class="big ln"><p data-k="L">剩餘長度</p><div class="v num"><span id="oL">0.0</span><small>m</small></div></div>
+    <div class="big wt"><p><svg class="i" aria-hidden="true"><use href="#i-scale"/></svg><span data-k="W">剩餘重量</span></p><div class="v num" id="vW"><span id="oW">0.00</span><small>kg</small></div></div>
+    <div class="big ln"><p><svg class="i" aria-hidden="true"><use href="#i-ruler"/></svg><span data-k="L">剩餘長度</span></p><div class="v num" id="vL"><span id="oL">0.0</span><small>m</small></div></div>
     <div class="mini">
-      <div><p data-k="M">每公尺重量</p><b class="num" id="oM">–</b></div>
-      <div><p data-k="N">層數（約）</p><b class="num" id="oN">–</b></div>
+      <div><svg class="i" aria-hidden="true"><use href="#i-meter"/></svg><p data-k="M">每公尺重量</p><b class="num" id="oM">–</b></div>
+      <div><svg class="i" aria-hidden="true"><use href="#i-layers"/></svg><p data-k="N">層數（約）</p><b class="num" id="oN">–</b></div>
     </div>
   </div>
 </section>
 
 <style>
-table{width:100%;border-collapse:collapse;font-size:15px}
-th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:top}
-th{font-size:13px;color:var(--sub);font-weight:700}
-td:first-child{font-weight:700;width:32%}
-@media(max-width:600px),(min-width:1200px){.stack td:first-child{width:auto}}
-td code{white-space:nowrap;font-family:"SF Mono",Menlo,Consolas,monospace;font-size:14px;background:var(--field);padding:2px 6px;border-radius:6px;overflow-wrap:anywhere}
-td.val{font-weight:700;color:var(--blue);white-space:nowrap}
-.note{margin:14px 0 0;padding:12px 14px;border-radius:14px;background:var(--glass2);font-size:14px;color:var(--sub);border:1px solid var(--line)}
-.note b{color:var(--ink)}
-h3{margin:18px 0 6px;font-size:16px}
-@media(max-width:600px),(min-width:1200px){.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:block;border:0;padding:3px 0}td:first-child{white-space:normal}}
+.fx{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.fx li{display:grid;grid-template-columns:34px minmax(0,1fr) auto;gap:2px 10px;align-items:center;padding:10px 12px;border-radius:14px;background:var(--card2);border:1px solid var(--line)}
+.fx .n{grid-row:span 2;width:34px;height:34px;border-radius:10px;display:grid;place-items:center;color:#fff;font-weight:800;font-size:15px}
+.fx b{font-size:15px}
+.fx code{grid-column:2/4;font:13.5px/1.4 "SF Mono",Menlo,Consolas,monospace;color:var(--sub);overflow-wrap:anywhere}
+.fx .val{font-weight:800;color:var(--blue);white-space:nowrap;font-size:15px}
+@media(min-width:760px) and (max-width:1099px){.fx{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.units{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 0}
+.units span{font-size:13px;padding:5px 10px;border-radius:999px;background:var(--field);border:1px solid var(--fline);color:var(--sub)}
+.units b{color:var(--ink)}
+.note{display:flex;gap:10px;margin:12px 0 0;padding:12px;border-radius:14px;background:var(--iconbg);font-size:13.5px;line-height:1.55;color:var(--ink)}
+.note svg.i{color:var(--blue);margin-top:1px}
+.toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translate(-50%,20px);opacity:0;background:var(--card2);color:var(--ink);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border:1px solid var(--line);padding:12px 20px;border-radius:999px;font-weight:700;box-shadow:var(--shadow);transition:.3s;pointer-events:none;z-index:9}
+.toast.on{opacity:1;transform:translate(-50%,0)}
 </style>
 <section class="card" style="grid-area:fx" aria-labelledby="h-fx">
-  <h2 id="h-fx"><b style="background:var(--teal)"></b><span data-k="fx">計算公式</span></h2>
-  <table class="stack">
-    <thead><tr><th data-k="th1">項目</th><th data-k="th2">公式</th><th data-k="th3">目前值</th></tr></thead>
-    <tbody>
-      <tr><td data-k="fD">捲材外徑</td><td><code>D = C + 2 × r</code></td><td class="val num" id="fD">–</td></tr>
-      <tr><td data-k="fA">截面積</td><td><code>A = π ÷ 4 × (D² − C²)</code></td><td class="val num" id="fA">–</td></tr>
-      <tr><td data-k="fW">重量</td><td><code>W = A × w × ρ ÷ 1,000,000</code></td><td class="val num" id="fW">–</td></tr>
-      <tr><td data-k="fL">長度</td><td><code>L = A ÷ t ÷ 1,000</code></td><td class="val num" id="fL">–</td></tr>
-    </tbody>
-  </table>
-  <h3 data-k="unit">單位說明</h3>
-  <table>
-    <tbody>
-      <tr><td>r、w、t、C、D</td><td>mm</td></tr>
-      <tr><td>A</td><td>mm²</td></tr>
-      <tr><td>ρ</td><td>g/cm³</td></tr>
-      <tr><td>W／L</td><td>kg／m</td></tr>
-    </tbody>
-  </table>
-  <p class="note"><b data-k="nt">小提醒：</b><span data-k="note">長度只跟 r、t、芯管外徑有關，材質選錯不影響長度。公式假設膠片纏得完全密實，實際重量通常會略少，結果請當作估計值。</span></p>
+  <h2 class="hd" id="h-fx"><span class="ic" style="background:var(--teal)"><svg class="i"><use href="#i-fx"/></svg></span><span data-k="fx">計算公式</span></h2>
+  <ol class="fx">
+    <li><span class="n" style="background:var(--blue)">1</span><b data-k="fD">捲材外徑</b><span class="val num" id="fD">–</span><code>D = C + 2 × r</code></li>
+    <li><span class="n" style="background:var(--violet)">2</span><b data-k="fA">截面積</b><span class="val num" id="fA">–</span><code>A = π ÷ 4 × (D² − C²)</code></li>
+    <li><span class="n" style="background:var(--pink)">3</span><b data-k="fW">重量</b><span class="val num" id="fW">–</span><code>W = A × w × ρ ÷ 1,000,000</code></li>
+    <li><span class="n" style="background:var(--teal)">4</span><b data-k="fL">長度</b><span class="val num" id="fL">–</span><code>L = A ÷ t ÷ 1,000</code></li>
+  </ol>
+  <div class="units"><span><b>r w t C D</b> mm</span><span><b>A</b> mm²</span><span><b>ρ</b> g/cm³</span><span><b>W</b> kg</span><span><b>L</b> m</span></div>
+  <p class="note"><svg class="i" aria-hidden="true"><use href="#i-info"/></svg><span data-k="note">長度只跟 r、t、芯管外徑有關，材質選錯不影響長度。公式假設膠片纏得完全密實，實際重量通常略少，結果請當估計值。</span></p>
 </section>
 </main>
 </div>
@@ -221,35 +241,31 @@ const $=i=>document.getElementById(i);
 const root=document.documentElement;
 const KEY='filmcalc-v1';
 const fmt=(n,d)=>n.toLocaleString('zh-TW',{minimumFractionDigits:d,maximumFractionDigits:d});
-let last=null;
+let last=null,lang='zh';
+
 const T={
-zh:{title:'膠片剩餘量計算表',sub:'輸入捲材尺寸，即時算出剩餘重量與長度',in:'輸入尺寸',r:'纏繞厚度 r',rs:'芯管外緣量到最外圈',warn:'r 是芯管外面「纏了多厚」，不是從圓心量的半徑。請再確認一次。',w:'膠片寬度 w',t:'膠片厚度 t',ts:'算長度用',c:'芯管外徑 C',mat:'材質密度 ρ',reset:'清除',copy:'複製結果',res:'計算結果',core:'芯管',D:'捲材外徑 D',A:'截面積 A',W:'剩餘重量',L:'剩餘長度',M:'每公尺重量',N:'層數（約）',fx:'計算公式',th1:'項目',th2:'公式',th3:'目前值',fD:'捲材外徑',fA:'截面積',fW:'重量',fL:'長度',unit:'單位說明',nt:'小提醒：',note:'長度只跟 r、t、芯管外徑有關，材質選錯不影響長度。公式假設膠片纏得完全密實，實際重量通常會略少，結果請當作估計值。',
-layer:' 層',need:'請先輸入 r 與寬度',ok:'已複製結果',fail:'無法複製，請手動記錄',
+zh:{title:'膠片剩餘量計算表',sub:'輸入捲材尺寸，即時算出剩餘重量與長度',in:'輸入尺寸',r:'纏繞厚度 r',rs:'芯管外緣量到最外圈',warn:'r 是芯管外面「纏了多厚」，不是從圓心量的半徑，請再確認。',w:'膠片寬度 w',t:'膠片厚度 t',ts:'算長度用',c:'芯管外徑 C',mat:'材質密度 ρ',reset:'清除',copy:'複製結果',res:'計算結果',core:'芯管',D:'捲材外徑 D',A:'截面積 A',W:'剩餘重量',L:'剩餘長度',M:'每公尺重量',N:'層數（約）',fx:'計算公式',fD:'捲材外徑',fA:'截面積',fW:'重量',fL:'長度',note:'長度只跟 r、t、芯管外徑有關，材質選錯不影響長度。公式假設膠片纏得完全密實，實際重量通常略少，結果請當估計值。',
+layer:' 層',need:'請先輸入 r 與寬度',ok:'已複製結果',fail:'無法複製，請手動記錄',other:'Tiếng Việt',otherShort:'VI',themeL:'切換淺色／深色模式',
 cp:(m,x,f)=>`膠片剩餘量｜${m}\n纏繞厚度 ${x.r} mm、寬度 ${x.w} mm、厚度 ${x.t||'-'} mm、芯管 ${x.C} mm\n重量：${f(x.W,2)} kg\n長度：${x.L?f(x.L,1)+' m':'-'}`},
-vi:{title:'Bảng tính lượng màng còn lại',sub:'Nhập kích thước cuộn, tính ngay khối lượng và chiều dài còn lại',in:'Nhập kích thước',r:'Độ dày cuộn r',rs:'Đo từ mép lõi đến lớp ngoài cùng',warn:'r là độ dày lớp màng quấn bên ngoài lõi, không phải bán kính đo từ tâm. Vui lòng kiểm tra lại.',w:'Chiều rộng màng w',t:'Độ dày màng t',ts:'Dùng để tính chiều dài',c:'Đường kính ngoài lõi C',mat:'Tỷ trọng vật liệu ρ',reset:'Xóa',copy:'Sao chép kết quả',res:'Kết quả',core:'Lõi',D:'Đường kính ngoài cuộn D',A:'Diện tích mặt cắt A',W:'Khối lượng còn lại',L:'Chiều dài còn lại',M:'Khối lượng mỗi mét',N:'Số lớp (ước tính)',fx:'Công thức tính',th1:'Hạng mục',th2:'Công thức',th3:'Giá trị hiện tại',fD:'Đường kính ngoài cuộn',fA:'Diện tích mặt cắt',fW:'Khối lượng',fL:'Chiều dài',unit:'Đơn vị',nt:'Lưu ý: ',note:'Chiều dài chỉ phụ thuộc vào r, t và đường kính lõi; chọn sai vật liệu không ảnh hưởng đến chiều dài. Công thức giả định màng được quấn hoàn toàn chặt, khối lượng thực tế thường thấp hơn một chút, kết quả chỉ mang tính ước tính.',
-layer:' lớp',need:'Vui lòng nhập r và chiều rộng trước',ok:'Đã sao chép kết quả',fail:'Không thể sao chép, vui lòng ghi lại thủ công',
+vi:{title:'Bảng tính lượng màng còn lại',sub:'Nhập kích thước cuộn, tính ngay khối lượng và chiều dài còn lại',in:'Nhập kích thước',r:'Độ dày cuộn r',rs:'Đo từ mép lõi đến lớp ngoài cùng',warn:'r là độ dày lớp màng quấn bên ngoài lõi, không phải bán kính đo từ tâm. Vui lòng kiểm tra lại.',w:'Chiều rộng màng w',t:'Độ dày màng t',ts:'Dùng để tính chiều dài',c:'Đường kính ngoài lõi C',mat:'Tỷ trọng vật liệu ρ',reset:'Xóa',copy:'Sao chép',res:'Kết quả',core:'Lõi',D:'Đường kính ngoài cuộn D',A:'Diện tích mặt cắt A',W:'Khối lượng còn lại',L:'Chiều dài còn lại',M:'Khối lượng mỗi mét',N:'Số lớp (ước tính)',fx:'Công thức tính',fD:'Đường kính ngoài cuộn',fA:'Diện tích mặt cắt',fW:'Khối lượng',fL:'Chiều dài',note:'Chiều dài chỉ phụ thuộc vào r, t và đường kính lõi; chọn sai vật liệu không ảnh hưởng đến chiều dài. Công thức giả định màng quấn hoàn toàn chặt, khối lượng thực tế thường thấp hơn một chút, kết quả chỉ mang tính ước tính.',
+layer:' lớp',need:'Vui lòng nhập r và chiều rộng trước',ok:'Đã sao chép kết quả',fail:'Không thể sao chép, vui lòng ghi lại thủ công',other:'中文',otherShort:'中文',themeL:'Chuyển chế độ sáng / tối',
 cp:(m,x,f)=>`Lượng màng còn lại | ${m}\nĐộ dày cuộn ${x.r} mm, rộng ${x.w} mm, dày ${x.t||'-'} mm, lõi ${x.C} mm\nKhối lượng: ${f(x.W,2)} kg\nChiều dài: ${x.L?f(x.L,1)+' m':'-'}`}
 };
-let lang='zh';
-function setLang(l){
-  lang=T[l]?l:'zh';const d=T[lang];
-  document.querySelectorAll('[data-k]').forEach(e=>{const v=d[e.dataset.k];if(typeof v==='string')e.textContent=v});
-  root.lang=lang==='vi'?'vi':'zh-TW';document.title=d.title;
-  const lb=$('lang');lb.textContent=lang==='zh'?'VI':'中文';lb.lang=lang==='zh'?'vi':'zh-TW';lb.setAttribute('aria-label',lang==='zh'?'Tiếng Việt':'切換為中文');
-  $('theme').setAttribute('aria-label',lang==='zh'?'切換淺色／深色模式':'Chuyển chế độ sáng / tối');
-  try{localStorage.setItem(KEY+'-lang',lang)}catch(e){}
-  if(last)calc();
-}
 
 function setTheme(m){
   m=m==='dark'?'dark':'light';
   root.classList.toggle('dark',m==='dark');
   try{localStorage.setItem(KEY+'-theme',m)}catch(e){}
 }
-let th=null;try{th=localStorage.getItem(KEY+'-theme')}catch(e){}
-if(!th)th=root.dataset.theme||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');
-setTheme(th);
-$('theme').onclick=()=>setTheme(root.classList.contains('dark')?'light':'dark');
+function setLang(l){
+  lang=T[l]?l:'zh';const d=T[lang];
+  document.querySelectorAll('[data-k]').forEach(e=>{const v=d[e.dataset.k];if(typeof v==='string')e.textContent=v});
+  root.lang=lang==='vi'?'vi':'zh-TW';document.title=d.title;
+  $('langT').textContent=d.otherShort;$('lang').setAttribute('aria-label',d.other);
+  $('theme').setAttribute('aria-label',d.themeL);
+  try{localStorage.setItem(KEY+'-lang',lang)}catch(e){}
+  calc();
+}
 
 const num=id=>{const v=parseFloat($(id).value);return isFinite(v)&&v>0?v:0};
 const dens=()=>parseFloat(document.querySelector('input[name=mat]:checked').value);
@@ -257,49 +273,55 @@ const dens=()=>parseFloat(document.querySelector('input[name=mat]:checked').valu
 function calc(){
   const r=num('r'),w=num('w'),t=num('t'),C=num('c')||168,p=dens();
   $('coreT').textContent=fmt(C,0)+' mm';
-  const big=r>0&&r>=C*1.5;
+  const big=r>=C*1.5;
   $('rw').classList.toggle('on',big);$('r').classList.toggle('bad',big);
   const D=C+2*r;
-  const A=r>0?Math.PI/4*(D*D-C*C):0;
+  const A=r?Math.PI/4*(D*D-C*C):0;
   const W=A&&w?A*w*p/1e6:0;
   const L=A&&t?A/t/1000:0;
   const M=w&&t?w*t*p/1000:0;
   const N=r&&t?r/t:0;
-  // ring diagram: outer max radius 92
-  $('film').setAttribute('r',r?94:0);
-  $('core').setAttribute('r',r?Math.max(94*C/D,24).toFixed(1):70);
+  // diagram: film ring always fills 94, core scaled to real ratio
+  const R=94,rc=r?Math.max(R*C/D,26):62;
+  $('film').setAttribute('r',r?R:0);
+  $('core').setAttribute('r',rc.toFixed(1));
+  $('rmark').style.display=r&&R-rc>14?'':'none';
+  $('rline').setAttribute('x1',(100+rc+3).toFixed(1));$('rline').setAttribute('y1',100);
+  $('rline').setAttribute('x2',100+R-3);$('rline').setAttribute('y2',100);
+  $('rtxt').setAttribute('x',(100+(rc+R)/2).toFixed(1));$('rtxt').setAttribute('y',94);
+  const sW=fmt(W,2),sL=fmt(L,1);
   $('oD').textContent=r?fmt(D,1)+' mm':'–';
   $('oA').textContent=A?fmt(A,0)+' mm²':'–';
-  $('oW').textContent=fmt(W,2);
-  $('oL').textContent=fmt(L,1);
+  $('oW').textContent=sW;$('vW').classList.toggle('s',sW.length>7);
+  $('oL').textContent=sL;$('vL').classList.toggle('s',sL.length>7);
   $('oM').textContent=M?fmt(M,3)+' kg':'–';
   $('oN').textContent=N?fmt(Math.round(N),0)+T[lang].layer:'–';
   $('fD').textContent=r?fmt(D,1)+' mm':'–';
   $('fA').textContent=A?fmt(A,0)+' mm²':'–';
-  $('fW').textContent=W?fmt(W,2)+' kg':'–';
-  $('fL').textContent=L?fmt(L,1)+' m':'–';
+  $('fW').textContent=W?sW+' kg':'–';
+  $('fL').textContent=L?sL+' m':'–';
   last={r,w,t,C,p,D,W,L};
   try{localStorage.setItem(KEY,JSON.stringify({r:$('r').value,w:$('w').value,t:$('t').value,c:$('c').value,m:document.querySelector('input[name=mat]:checked').id}))}catch(e){}
 }
 
-try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s){$('r').value=s.r||'';$('w').value=s.w||'';$('t').value=s.t||'';$('c').value=s.c||168;if(s.m&&$(s.m))$(s.m).checked=true}}catch(e){}
-
-document.querySelectorAll('input').forEach(e=>{e.addEventListener('input',calc);e.addEventListener('change',calc)});
-
 function toast(msg){const t=$('toast');t.textContent=msg;t.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove('on'),1800)}
 
+try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s){$('r').value=s.r||'';$('w').value=s.w||'';$('t').value=s.t||'';$('c').value=s.c||168;if(s.m&&$(s.m))$(s.m).checked=true}}catch(e){}
+document.querySelectorAll('input').forEach(e=>{e.addEventListener('input',calc);e.addEventListener('change',calc)});
 $('reset').onclick=()=>{['r','w','t'].forEach(i=>$(i).value='');$('c').value=168;$('mat-pet').checked=true;calc();$('r').focus()};
 $('copy').onclick=async()=>{
   if(!last||!last.W){toast(T[lang].need);return}
   const mat=document.querySelector('input[name=mat]:checked+label').firstChild.textContent;
-  const txt=T[lang].cp(mat,last,fmt);
-  try{await navigator.clipboard.writeText(txt);toast(T[lang].ok)}catch(e){toast(T[lang].fail)}
+  try{await navigator.clipboard.writeText(T[lang].cp(mat,last,fmt));toast(T[lang].ok)}catch(e){toast(T[lang].fail)}
 };
-
+$('theme').onclick=()=>setTheme(root.classList.contains('dark')?'light':'dark');
 $('lang').onclick=()=>setLang(lang==='zh'?'vi':'zh');
-let lg=null;try{lg=localStorage.getItem(KEY+'-lang')}catch(e){}
+
+let th=null,lg=null;
+try{th=localStorage.getItem(KEY+'-theme');lg=localStorage.getItem(KEY+'-lang')}catch(e){}
+if(!th)th=root.dataset.theme||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');
+setTheme(th);
 setLang(lg||'zh');
-calc();
 }
 </script>
 <script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
