@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>膠片剩餘量計算表</title>
-<meta name="claude:search" content="膠片捲材剩餘量計算工具（中文／越南文 Tiếng Việt），輸入纏繞厚度、寬度、膠片厚度、芯管外徑與材質，即時算出剩餘重量與長度。圖示化玻璃擬態介面，單一漸層背景，可切換淺色與深色模式，手機直式、電腦橫式三欄排版，附捲材量測示意圖與計算公式。">
+<meta name="claude:search" content="膠片捲材剩餘量計算工具（中文／越南文 Tiếng Việt），輸入纏繞厚度、寬度、膠片厚度、紙管規格（3吋／6吋）與材質，即時算出剩餘重量與長度。圖示化玻璃擬態介面，單一漸層背景，可切換淺色與深色模式，手機直式、電腦橫式三欄排版，附捲材量測示意圖與計算公式。">
 <style>
 :root{color-scheme:light;
 --grad:linear-gradient(150deg,#3d8bff 0%,#5b6cff 50%,#7b4dff 100%);
@@ -98,6 +98,10 @@ header p{margin:2px 0 0;font-size:14px;opacity:.85}
 .warn svg.i{width:18px;height:18px}
 .warn.on{display:flex}
 .seg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));background:var(--field);border:1.5px solid var(--fline);border-radius:14px;padding:3px;gap:3px}
+.seg.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+.corerow{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:8px}
+.corerow .seg label{height:44px}
+.corerow .box input{padding-right:46px}
 .seg input{position:absolute;opacity:0;pointer-events:none}
 .seg label{display:flex;flex-direction:column;align-items:center;justify-content:center;height:44px;border-radius:11px;cursor:pointer;font-weight:800;font-size:15px;line-height:1.15;color:var(--sub);transition:background .2s,color .2s}
 .seg label small{font-size:11px;font-weight:500;color:inherit}
@@ -132,8 +136,14 @@ header p{margin:2px 0 0;font-size:14px;opacity:.85}
   </div>
   <div class="f">
     <span class="fi" aria-hidden="true"><svg class="i"><use href="#i-core"/></svg></span>
-    <label for="c"><span data-k="c">芯管外徑 C</span></label>
-    <div class="box"><input id="c" type="number" inputmode="decimal" min="1" step="1" value="168"><span>mm</span></div>
+    <label id="h-core"><span data-k="c">紙管規格 C</span><small data-k="cs">外徑可依實測修改</small></label>
+    <div class="corerow">
+      <div class="seg two" role="radiogroup" aria-labelledby="h-core">
+        <input type="radio" name="core" id="core-3" value="3"><label for="core-3"><span>3<span data-k="inch">吋</span></span><small class="num" id="c3s">Ø 92</small></label>
+        <input type="radio" name="core" id="core-6" value="6" checked><label for="core-6"><span>6<span data-k="inch">吋</span></span><small class="num" id="c6s">Ø 168</small></label>
+      </div>
+      <div class="box"><input id="c" type="number" inputmode="decimal" min="1" step="0.1" value="168" aria-labelledby="h-core"><span>mm</span></div>
+    </div>
   </div>
   <div class="f">
     <span class="fi" aria-hidden="true"><svg class="i"><use href="#i-cube"/></svg></span>
@@ -244,12 +254,12 @@ const fmt=(n,d)=>n.toLocaleString('zh-TW',{minimumFractionDigits:d,maximumFracti
 let last=null,lang='zh';
 
 const T={
-zh:{title:'膠片剩餘量計算表',sub:'輸入捲材尺寸，即時算出剩餘重量與長度',in:'輸入尺寸',r:'纏繞厚度 r',rs:'芯管外緣量到最外圈',warn:'r 是芯管外面「纏了多厚」，不是從圓心量的半徑，請再確認。',w:'膠片寬度 w',t:'膠片厚度 t',ts:'算長度用',c:'芯管外徑 C',mat:'材質密度 ρ',reset:'清除',copy:'複製結果',res:'計算結果',core:'芯管',D:'捲材外徑 D',A:'截面積 A',W:'剩餘重量',L:'剩餘長度',M:'每公尺重量',N:'層數（約）',fx:'計算公式',fD:'捲材外徑',fA:'截面積',fW:'重量',fL:'長度',note:'長度只跟 r、t、芯管外徑有關，材質選錯不影響長度。公式假設膠片纏得完全密實，實際重量通常略少，結果請當估計值。',
+zh:{title:'膠片剩餘量計算表',sub:'輸入捲材尺寸，即時算出剩餘重量與長度',in:'輸入尺寸',r:'纏繞厚度 r',rs:'芯管外緣量到最外圈',warn:'r 是芯管外面「纏了多厚」，不是從圓心量的半徑，請再確認。',w:'膠片寬度 w',t:'膠片厚度 t',ts:'算長度用',c:'紙管規格 C',cs:'外徑可依實測修改',inch:'吋',mat:'材質密度 ρ',reset:'清除',copy:'複製結果',res:'計算結果',core:'芯管',D:'捲材外徑 D',A:'截面積 A',W:'剩餘重量',L:'剩餘長度',M:'每公尺重量',N:'層數（約）',fx:'計算公式',fD:'捲材外徑',fA:'截面積',fW:'重量',fL:'長度',note:'長度只跟 r、t、芯管外徑有關，材質選錯不影響長度。公式假設膠片纏得完全密實，實際重量通常略少，結果請當估計值。',
 layer:' 層',need:'請先輸入 r 與寬度',ok:'已複製結果',fail:'無法複製，請手動記錄',other:'Tiếng Việt',otherShort:'VI',themeL:'切換淺色／深色模式',
-cp:(m,x,f)=>`膠片剩餘量｜${m}\n纏繞厚度 ${x.r} mm、寬度 ${x.w} mm、厚度 ${x.t||'-'} mm、芯管 ${x.C} mm\n重量：${f(x.W,2)} kg\n長度：${x.L?f(x.L,1)+' m':'-'}`},
-vi:{title:'Bảng tính lượng màng còn lại',sub:'Nhập kích thước cuộn, tính ngay khối lượng và chiều dài còn lại',in:'Nhập kích thước',r:'Độ dày cuộn r',rs:'Đo từ mép lõi đến lớp ngoài cùng',warn:'r là độ dày lớp màng quấn bên ngoài lõi, không phải bán kính đo từ tâm. Vui lòng kiểm tra lại.',w:'Chiều rộng màng w',t:'Độ dày màng t',ts:'Dùng để tính chiều dài',c:'Đường kính ngoài lõi C',mat:'Tỷ trọng vật liệu ρ',reset:'Xóa',copy:'Sao chép',res:'Kết quả',core:'Lõi',D:'Đường kính ngoài cuộn D',A:'Diện tích mặt cắt A',W:'Khối lượng còn lại',L:'Chiều dài còn lại',M:'Khối lượng mỗi mét',N:'Số lớp (ước tính)',fx:'Công thức tính',fD:'Đường kính ngoài cuộn',fA:'Diện tích mặt cắt',fW:'Khối lượng',fL:'Chiều dài',note:'Chiều dài chỉ phụ thuộc vào r, t và đường kính lõi; chọn sai vật liệu không ảnh hưởng đến chiều dài. Công thức giả định màng quấn hoàn toàn chặt, khối lượng thực tế thường thấp hơn một chút, kết quả chỉ mang tính ước tính.',
+cp:(m,x,f)=>`膠片剩餘量｜${m}\n纏繞厚度 ${x.r} mm、寬度 ${x.w} mm、厚度 ${x.t||'-'} mm、紙管 ${x.k}吋（外徑 ${x.C} mm）\n重量：${f(x.W,2)} kg\n長度：${x.L?f(x.L,1)+' m':'-'}`},
+vi:{title:'Bảng tính lượng màng còn lại',sub:'Nhập kích thước cuộn, tính ngay khối lượng và chiều dài còn lại',in:'Nhập kích thước',r:'Độ dày cuộn r',rs:'Đo từ mép lõi đến lớp ngoài cùng',warn:'r là độ dày lớp màng quấn bên ngoài lõi, không phải bán kính đo từ tâm. Vui lòng kiểm tra lại.',w:'Chiều rộng màng w',t:'Độ dày màng t',ts:'Dùng để tính chiều dài',c:'Lõi giấy C',cs:'Có thể sửa đường kính ngoài theo thực tế',inch:'″',mat:'Tỷ trọng vật liệu ρ',reset:'Xóa',copy:'Sao chép',res:'Kết quả',core:'Lõi',D:'Đường kính ngoài cuộn D',A:'Diện tích mặt cắt A',W:'Khối lượng còn lại',L:'Chiều dài còn lại',M:'Khối lượng mỗi mét',N:'Số lớp (ước tính)',fx:'Công thức tính',fD:'Đường kính ngoài cuộn',fA:'Diện tích mặt cắt',fW:'Khối lượng',fL:'Chiều dài',note:'Chiều dài chỉ phụ thuộc vào r, t và đường kính lõi; chọn sai vật liệu không ảnh hưởng đến chiều dài. Công thức giả định màng quấn hoàn toàn chặt, khối lượng thực tế thường thấp hơn một chút, kết quả chỉ mang tính ước tính.',
 layer:' lớp',need:'Vui lòng nhập r và chiều rộng trước',ok:'Đã sao chép kết quả',fail:'Không thể sao chép, vui lòng ghi lại thủ công',other:'中文',otherShort:'中文',themeL:'Chuyển chế độ sáng / tối',
-cp:(m,x,f)=>`Lượng màng còn lại | ${m}\nĐộ dày cuộn ${x.r} mm, rộng ${x.w} mm, dày ${x.t||'-'} mm, lõi ${x.C} mm\nKhối lượng: ${f(x.W,2)} kg\nChiều dài: ${x.L?f(x.L,1)+' m':'-'}`}
+cp:(m,x,f)=>`Lượng màng còn lại | ${m}\nĐộ dày cuộn ${x.r} mm, rộng ${x.w} mm, dày ${x.t||'-'} mm, lõi ${x.k} inch (Ø ${x.C} mm)\nKhối lượng: ${f(x.W,2)} kg\nChiều dài: ${x.L?f(x.L,1)+' m':'-'}`}
 };
 
 function setTheme(m){
@@ -267,6 +277,10 @@ function setLang(l){
   calc();
 }
 
+const CORE={3:92,6:168};
+try{Object.assign(CORE,JSON.parse(localStorage.getItem(KEY+'-core')||'{}'))}catch(e){}
+const coreType=()=>document.querySelector('input[name=core]:checked').value;
+function showCore(){$('c3s').textContent='Ø '+CORE[3];$('c6s').textContent='Ø '+CORE[6]}
 const num=id=>{const v=parseFloat($(id).value);return isFinite(v)&&v>0?v:0};
 const dens=()=>parseFloat(document.querySelector('input[name=mat]:checked').value);
 
@@ -300,15 +314,18 @@ function calc(){
   $('fA').textContent=A?fmt(A,0)+' mm²':'–';
   $('fW').textContent=W?sW+' kg':'–';
   $('fL').textContent=L?sL+' m':'–';
-  last={r,w,t,C,p,D,W,L};
-  try{localStorage.setItem(KEY,JSON.stringify({r:$('r').value,w:$('w').value,t:$('t').value,c:$('c').value,m:document.querySelector('input[name=mat]:checked').id}))}catch(e){}
+  last={r,w,t,C,p,D,W,L,k:coreType()};
+  try{localStorage.setItem(KEY,JSON.stringify({r:$('r').value,w:$('w').value,t:$('t').value,c:$('c').value,m:document.querySelector('input[name=mat]:checked').id,k:coreType()}))}catch(e){}
 }
 
 function toast(msg){const t=$('toast');t.textContent=msg;t.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove('on'),1800)}
 
-try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s){$('r').value=s.r||'';$('w').value=s.w||'';$('t').value=s.t||'';$('c').value=s.c||168;if(s.m&&$(s.m))$(s.m).checked=true}}catch(e){}
+try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s){$('r').value=s.r||'';$('w').value=s.w||'';$('t').value=s.t||'';if(s.m&&$(s.m))$(s.m).checked=true;if(s.k&&$('core-'+s.k))$('core-'+s.k).checked=true}}catch(e){}
+$('c').value=CORE[coreType()];showCore();
+document.querySelectorAll('input[name=core]').forEach(e=>e.addEventListener('change',()=>{$('c').value=CORE[coreType()]}));
+$('c').addEventListener('input',()=>{const v=parseFloat($('c').value);if(isFinite(v)&&v>0){CORE[coreType()]=v;showCore();try{localStorage.setItem(KEY+'-core',JSON.stringify(CORE))}catch(e){}}});
 document.querySelectorAll('input').forEach(e=>{e.addEventListener('input',calc);e.addEventListener('change',calc)});
-$('reset').onclick=()=>{['r','w','t'].forEach(i=>$(i).value='');$('c').value=168;$('mat-pet').checked=true;calc();$('r').focus()};
+$('reset').onclick=()=>{['r','w','t'].forEach(i=>$(i).value='');$('core-6').checked=true;$('c').value=CORE[6];$('mat-pet').checked=true;calc();$('r').focus()};
 $('copy').onclick=async()=>{
   if(!last||!last.W){toast(T[lang].need);return}
   const mat=document.querySelector('input[name=mat]:checked+label').firstChild.textContent;
